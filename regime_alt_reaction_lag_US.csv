@@ -1,0 +1,6 @@
+method,n_episodes,entry_lag_median,entry_lag_mean,entry_never_pct,exit_lag_median,exit_lag_mean,exit_never_pct
+orig_sma200_adx,4,16.0,14.75,0.0,72.0,72.0,50.0
+drawdown_20_20,4,75.5,90.75,0.0,15.5,53.25,0.0
+dual_sma50_200,4,52.0,36.0,25.0,40.5,40.5,50.0
+hmm3,4,23.0,38.0,25.0,17.0,17.0,50.0
+breadth_sp500,4,44.5,46.75,0.0,80.0,80.0,75.0

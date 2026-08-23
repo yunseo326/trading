@@ -1,0 +1,2 @@
+strategy,n_folds_total,n_folds_is_passed,n_folds_oos_survived,survival_fraction,n_oos_trades_pooled,expected_return_R,min_sample_ok,final_verdict
+S20_inverse_head_and_shoulders,30,26,0,0.0,0,,False,실패

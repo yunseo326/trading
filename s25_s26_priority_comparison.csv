@@ -1,0 +1,5 @@
+rule,n_trades,years_span,trades_per_year,s25_share,s26_share,win_rate,avg_return_pct_per_trade,expected_return_pct_of_principal_per_trade,cagr_day_compound,total_return_pct,mdd_pct,final_capital
+symbol_alpha,3854,17.52,219.9,0.868,0.132,0.474,1.163,0.141,33.24,15067.3,-74.5,15014672.0
+s25_first,3854,17.52,219.9,0.944,0.056,0.474,1.148,0.143,33.73,16078.7,-74.6,16015860.0
+s26_first,3854,17.52,219.9,0.739,0.261,0.473,1.15,0.147,35.41,20022.7,-75.2,20523376.0
+trailing_er_first,3854,17.52,219.9,0.826,0.174,0.471,1.093,0.133,30.97,11132.4,-75.2,11119337.0

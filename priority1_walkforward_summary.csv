@@ -1,0 +1,17 @@
+n_folds_total,n_folds_is_passed,n_folds_oos_survived,survival_fraction,n_oos_trades_pooled,expected_return_R,min_sample_ok,verdict,strategy
+30,29,22,0.7586206896551724,3739,0.4261094746704643,True,생존(walk-forward 재검증됨),QUALITY
+30,28,23,0.8214285714285714,1503,0.2555121487444773,True,생존(walk-forward 재검증됨),VALUE_MOMENTUM
+30,28,13,0.4642857142857143,690,0.30295754650782275,True,실패(walk-forward 재검증됨),PBR_FSCORE
+30,27,0,0.0,0,,False,실패(walk-forward 재검증됨),PBR_FSCORE_VALUE_MOMENTUM
+30,29,7,0.2413793103448276,247,0.27600135873541287,True,실패(walk-forward 재검증됨),INSIDER_CLUSTER
+30,12,9,0.75,469,0.25559036360577597,True,생존(walk-forward 재검증됨),SHORT_SQUEEZE
+30,30,23,0.7666666666666667,20966,0.0718466758391217,True,생존(walk-forward 재검증됨),S21
+30,30,25,0.8333333333333334,13372,0.38084457147484935,True,생존(walk-forward 재검증됨),S22
+30,28,22,0.7857142857142857,8347,0.3038471519054176,True,생존(walk-forward 재검증됨),S23
+30,27,20,0.7407407407407407,8493,0.2269105361024651,True,생존(walk-forward 재검증됨),S24
+30,28,20,0.7142857142857143,12259,0.3285883212865906,True,생존(walk-forward 재검증됨),S25
+30,30,22,0.7333333333333333,1775,0.4099386677802703,True,생존(walk-forward 재검증됨),S26
+30,29,20,0.6896551724137931,4906,0.31549800119561355,True,"참고용(표본부족, walk-forward)",MOMENTUM_trend_template
+30,28,15,0.5357142857142857,5697,0.38475193442250466,True,"참고용(표본부족, walk-forward)",MOMENTUM_cup_handle
+30,30,17,0.5666666666666667,6699,0.3588972147638525,True,"참고용(표본부족, walk-forward)",MOMENTUM_vcp_surge
+30,30,18,0.6,9613,0.3174144957682563,True,"참고용(표본부족, walk-forward)",MOMENTUM_vcp_buildup

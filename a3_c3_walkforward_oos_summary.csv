@@ -1,0 +1,5 @@
+strategy,market,n_folds_total,n_folds_is_passed,n_folds_oos_survived,survival_fraction,n_oos_trades_pooled,expected_return_R,expected_return_pct_of_principal,min_sample_ok,final_verdict,final_verdict_survived
+A3_cross_sectional_momentum,KR,14,12,0,0.0,0,,,False,실패,False
+C3_low_volatility,KR,14,13,0,0.0,0,,,False,실패,False
+A3_cross_sectional_momentum,US,30,30,0,0.0,0,,,False,실패,False
+C3_low_volatility,US,30,26,0,0.0,0,,,False,실패,False

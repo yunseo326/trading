@@ -1,0 +1,212 @@
+<title>전체 전략 마스터 목록</title>
+<style>
+  :root{
+    --page:#f1f3f2; --surface:#ffffff; --surface-2:#eaeeed; --surface-3:#e2e7e5;
+    --ink:#0b0e12; --ink-2:#454e54; --muted:#7c848a; --line:#dde2e1; --line-strong:#c7cecb;
+    --accent:#2a78d6; --accent-ink:#ffffff;
+    --good:#0ca30c; --critical:#d03b3b; --warn:#c98500;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      --page:#0b0d0f; --surface:#15181b; --surface-2:#1b1f22; --surface-3:#20262a;
+      --ink:#f2f4f5; --ink-2:#c1c8cb; --muted:#83898d; --line:#272d31; --line-strong:#333b40;
+      --accent:#3987e5; --accent-ink:#04101d;
+      --good:#0ca30c; --critical:#e66767; --warn:#c98500;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --page:#0b0d0f; --surface:#15181b; --surface-2:#1b1f22; --surface-3:#20262a;
+    --ink:#f2f4f5; --ink-2:#c1c8cb; --muted:#83898d; --line:#272d31; --line-strong:#333b40;
+    --accent:#3987e5; --accent-ink:#04101d;
+    --good:#0ca30c; --critical:#e66767; --warn:#c98500;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--page); color:var(--ink); font-family:var(--sans); line-height:1.5; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 20px 80px;}
+  .masthead{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:22px 24px; margin-bottom:16px;}
+  .wordmark{font-family:var(--mono); font-weight:700; font-size:13px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase;}
+  h1{font-family:var(--mono); font-weight:700; font-size:clamp(22px,3.4vw,30px); letter-spacing:-.01em; margin:6px 0 4px; text-wrap:balance;}
+  .subtitle{color:var(--ink-2); font-size:14.5px; max-width:70ch;}
+  .stat-strip{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-top:16px;}
+  .stat-cell{background:var(--surface-2); padding:12px 14px;}
+  .stat-cell .k{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); display:block; margin-bottom:3px;}
+  .stat-cell .v{font-family:var(--mono); font-size:20px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .stat-cell.good .v{color:var(--good);} .stat-cell.critical .v{color:var(--critical);} .stat-cell.warn .v{color:var(--warn);}
+
+  .callout{background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:8px; padding:14px 16px; font-size:13.5px; color:var(--ink-2); margin-bottom:16px; line-height:1.6;}
+  .callout b{color:var(--ink);}
+
+  .filters{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; position:sticky; top:0; background:var(--page); padding:10px 0; z-index:5;}
+  .filters select, .filters input{font-family:var(--sans); font-size:13px; padding:8px 11px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink);}
+  .filters input{width:200px;}
+  .filters select:focus, .filters input:focus{outline:2px solid var(--accent); outline-offset:-1px;}
+  .filter-count{font-family:var(--mono); font-size:12px; color:var(--muted); margin-left:auto;}
+
+  .table-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface);}
+  table{border-collapse:collapse; width:100%; font-size:13px; min-width:920px;}
+  thead th{position:sticky; top:0; background:var(--surface-2); text-align:left; padding:10px 12px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border-bottom:1px solid var(--line-strong); cursor:pointer; user-select:none;}
+  thead th:hover{color:var(--ink);}
+  tbody tr{border-bottom:1px solid var(--line);}
+  tbody tr:hover td{background:var(--surface-2);}
+  tbody tr.cat-header td{background:var(--surface-3); font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-2); font-weight:700; padding:8px 12px;}
+  td{padding:9px 12px; vertical-align:top;}
+  .name{font-weight:600; max-width:280px;}
+  .metric{font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink-2);}
+  .note{color:var(--muted); font-size:12.5px; max-width:340px;}
+  .section-tag{font-family:var(--mono); font-size:11px; color:var(--muted); white-space:nowrap;}
+  .badge{display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:20px; white-space:nowrap;}
+  .badge.good{background:color-mix(in srgb, var(--good) 16%, transparent); color:var(--good);}
+  .badge.critical{background:color-mix(in srgb, var(--critical) 16%, transparent); color:var(--critical);}
+  .badge.warn{background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn);}
+  a{color:var(--accent);}
+  .foot{text-align:center; color:var(--muted); font-family:var(--mono); font-size:11px; margin-top:24px;}
+</style>
+
+<div class="wrap">
+  <div class="masthead">
+    <span class="wordmark">TRADING · ALPHA_LOG 전체 이력</span>
+    <h1>전체 전략 마스터 목록</h1>
+    <div class="subtitle">2026-08-08 사용자 지시 — "S21~S24 말고 다른 전략 결과들도 나열해줘"에 대한 답. 이 프로젝트가 지금까지 시도한 전략 전부(S21-S24 제외, 그건 <a href="https://claude.ai/code/artifact/bb89832a-e47c-46dd-9dd7-056bc590c093" target="_blank">별도 아티팩트</a>) — 결과가 나쁜 것도 전부 포함.</div>
+    <div class="stat-strip" id="stat-strip"></div>
+  </div>
+
+  <div class="callout">
+    <b>읽는 법</b> — "생존"은 walk-forward OOS 폴드 게이트(70% 이상 생존율 + 최소표본
+    n≥30)를 통과한 공식 판정. "참고/참고용"은 표본이 부족하거나(폴드별 게이트 미달이지만
+    pooled 기대수익은 양수) 단일 경로에서만 관찰된 결과 — CLAUDE.md §1 "엣지가 없다는
+    결론도 그 자체로 가치있는 성공적 결과"에 따라 실패 사례도 전부 남겨둔다. 레버리지
+    ETF/적립식 배치는 트레이드 단위가 아니라 자산배분 방식이라 walk-forward 대신 단일
+    경로 + 롤링 다중검증으로 판정(§7 참고).
+  </div>
+
+  <div class="filters">
+    <select id="f-category"><option value="">배치 전체</option></select>
+    <select id="f-verdict"><option value="">판정 전체</option></select>
+    <input id="f-search" type="text" placeholder="전략명 검색..." />
+    <span class="filter-count" id="filter-count"></span>
+  </div>
+
+  <div class="table-scroll">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th data-key="name">전략</th>
+          <th data-key="verdict">판정</th>
+          <th data-key="metric">핵심 지표</th>
+          <th data-key="note">비고</th>
+          <th data-key="section">출처</th>
+        </tr>
+      </thead>
+      <tbody id="main-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="foot">automode · CLAUDE.md §2 규칙에 따라 자율 실행 · ALPHA_LOG.md 전체 이력 기준 · 2026-08-08</div>
+</div>
+
+<script id="strategy-data" type="application/json">__STRATEGY_DATA_JSON__</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('strategy-data').textContent);
+  const fmtN = (x) => x.toLocaleString('en-US');
+
+  function verdictClass(v){
+    if (v.startsWith('생존')) return 'good';
+    if (v.startsWith('실패')) return 'critical';
+    return 'warn';
+  }
+
+  // stat strip
+  const nSurvived = DATA.filter(r=>r.verdict.startsWith('생존')).length;
+  const nFailed = DATA.filter(r=>r.verdict.startsWith('실패')).length;
+  const nRef = DATA.length - nSurvived - nFailed;
+  const stats = [
+    {k:'전체 항목', v:DATA.length, cls:''},
+    {k:'생존', v:nSurvived, cls:'good'},
+    {k:'실패', v:nFailed, cls:'critical'},
+    {k:'참고/조건부', v:nRef, cls:'warn'},
+    {k:'배치 수', v:new Set(DATA.map(r=>r.category)).size, cls:''},
+  ];
+  document.getElementById('stat-strip').innerHTML = stats.map(s=>
+    `<div class="stat-cell ${s.cls}"><span class="k">${s.k}</span><span class="v">${s.v}</span></div>`).join('');
+
+  // filter dropdowns
+  const catSelect = document.getElementById('f-category');
+  const categories = [...new Set(DATA.map(r=>r.category))];
+  categories.forEach(c=>{
+    const o = document.createElement('option'); o.value = c; o.textContent = c;
+    catSelect.appendChild(o);
+  });
+  const verdictSelect = document.getElementById('f-verdict');
+  const verdicts = [...new Set(DATA.map(r=>r.verdict))].sort();
+  verdicts.forEach(v=>{
+    const o = document.createElement('option'); o.value = v; o.textContent = v;
+    verdictSelect.appendChild(o);
+  });
+
+  const tbody = document.getElementById('main-tbody');
+  const searchInput = document.getElementById('f-search');
+  const countEl = document.getElementById('filter-count');
+  let sortKey = null, sortAsc = true;
+
+  function render(){
+    const cat = catSelect.value;
+    const verdict = verdictSelect.value;
+    const q = searchInput.value.trim().toLowerCase();
+    let rows = DATA.filter(r=>{
+      if (cat && r.category !== cat) return false;
+      if (verdict && r.verdict !== verdict) return false;
+      if (q && !r.name.toLowerCase().includes(q) && !r.note.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (sortKey){
+      rows = rows.slice().sort((a,b)=>{
+        const cmp = String(a[sortKey]).localeCompare(String(b[sortKey]), 'ko');
+        return sortAsc ? cmp : -cmp;
+      });
+    }
+    countEl.textContent = `${fmtN(rows.length)} / ${fmtN(DATA.length)}개 표시`;
+
+    if (!cat && !q && !verdict && !sortKey){
+      // grouped-by-category default view
+      let html = '';
+      categories.forEach(c=>{
+        const sub = DATA.filter(r=>r.category===c);
+        html += `<tr class="cat-header"><td colspan="5">${c} (${sub.length})</td></tr>`;
+        html += sub.map(rowHtml).join('');
+      });
+      tbody.innerHTML = html;
+    } else {
+      tbody.innerHTML = rows.map(rowHtml).join('');
+    }
+  }
+
+  function rowHtml(r){
+    return `<tr>
+      <td class="name">${r.name}</td>
+      <td><span class="badge ${verdictClass(r.verdict)}">${r.verdict}</span></td>
+      <td class="metric">${r.metric}</td>
+      <td class="note">${r.note || '—'}</td>
+      <td class="section-tag">${r.section}</td>
+    </tr>`;
+  }
+
+  catSelect.addEventListener('change', render);
+  verdictSelect.addEventListener('change', render);
+  searchInput.addEventListener('input', render);
+  document.querySelectorAll('thead th').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const key = th.getAttribute('data-key');
+      if (sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = true; }
+      render();
+    });
+  });
+
+  render();
+})();
+</script>

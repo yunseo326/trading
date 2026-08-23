@@ -1,0 +1,4 @@
+peak_date,trough_date,decline_pct,recover_date,orig_sma200_adx_entry_lag,orig_sma200_adx_exit_lag,drawdown_20_20_entry_lag,drawdown_20_20_exit_lag,dual_sma50_200_entry_lag,dual_sma50_200_exit_lag,hmm3_entry_lag,hmm3_exit_lag
+2011-05-02,2011-09-26,-0.25852864116000285,2012-02-02,70,93,79,93,81,114,,99
+2018-01-29,2020-03-19,-0.4389786736150936,2020-03-31,11,55,183,12,56,0,,0
+2021-07-06,2022-09-30,-0.3478508173459478,2023-06-02,60,87,144,170,70,112,,0

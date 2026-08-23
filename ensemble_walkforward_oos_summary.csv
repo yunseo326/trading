@@ -1,0 +1,6 @@
+strategy,n_folds_total,n_folds_is_passed,n_folds_oos_survived,survival_fraction,n_oos_trades_pooled,expected_return_R,min_sample_ok,final_verdict,new_market_2025_2026_n_folds,new_market_2025_2026_n_is_passed,new_market_2025_2026_n_survived
+reversion_only_majority,34,34,25,0.7352941176470589,5669,0.36908300956491324,True,생존,4,4,2
+momentum_only_majority,34,34,24,0.7058823529411765,14928,0.3100036182438014,True,생존,4,4,3
+cross_style_confirm,34,34,29,0.8529411764705882,32508,0.30475989083798904,True,생존,4,4,3
+regime_switch,34,34,24,0.7058823529411765,2644,0.29515032584761025,True,생존,4,4,2
+majority_vote_15,34,0,0,,0,,False,실패,4,0,0

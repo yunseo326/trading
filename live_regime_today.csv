@@ -1,0 +1,8 @@
+classifier,raw,confirmed_c5
+orig,sideways,sideways
+drawdown,bull,bull
+dual_sma,bull,bull
+breadth,bull,sideways
+hmm,bull,bull
+ensemble4,,
+s22_combo(drawdown+dual_sma+hmm),,bull

@@ -1,0 +1,5 @@
+label,n_rotations,n_roundtrips,n_whipsaws,leveraged_symbol,buffer_enter,buffer_exit,sma_window
+S2_ma200_TQQQ_no_buffer,86,42,16,TQQQ,0.0,0.0,200
+S2_ma200_TQQQ_buffer_4.5_3,20,9,3,TQQQ,0.045,0.03,200
+S2_ma200_QLD_no_buffer,118,58,25,QLD,0.0,0.0,200
+S2_ma200_QLD_buffer_4.5_3,26,12,4,QLD,0.045,0.03,200

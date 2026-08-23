@@ -1,0 +1,6 @@
+strategy,n_folds_total,n_folds_is_passed,n_folds_oos_survived,survival_fraction,n_oos_trades_pooled,expected_return_R,min_sample_ok,final_verdict
+A1_volatility_breakout,30,30,23,0.7666666666666667,2265,0.31868533059967535,True,생존
+A2_timeseries_momentum,30,30,23,0.7666666666666667,2149,0.29939692044450067,True,생존
+S10_turtle_soup_reversal,30,29,25,0.8620689655172413,3219,0.46934221382347446,True,생존
+S14_adx_trend_breakout,30,30,18,0.6,1258,0.35461637990927636,True,실패
+S8_lw_volatility_breakout,30,29,24,0.8275862068965517,4729,0.314284805624447,True,생존

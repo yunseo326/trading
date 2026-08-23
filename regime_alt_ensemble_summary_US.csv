@@ -1,0 +1,7 @@
+bucket,n_trades,E[R],min_sample_ok(n>=30)
+all_trades,23310,0.3363,True
+unanimous,7054,0.2915,True
+not_unanimous,16256,0.3557,True
+majority_bull,16167,0.3486,True
+majority_bear,2499,0.4705,True
+majority_sideways,4644,0.2209,True

@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상위5 전략 실전 적용 가이드</title>
+<style>
+:root{
+  --page:#f1f3f2; --surface:#ffffff; --surface-2:#eaeeed; --surface-3:#e2e7e5;
+  --ink:#0b0e12; --ink-2:#454e54; --muted:#7c848a; --line:#dde2e1; --line-strong:#c7cecb;
+  --accent:#2a78d6; --accent-ink:#ffffff;
+  --good:#0ca30c; --critical:#d03b3b; --warn:#c98500;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --series-unscreened:#2a78d6; --series-monthly:#3fae7f;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    --page:#0b0d0f; --surface:#15181b; --surface-2:#1b1f22; --surface-3:#20262a;
+    --ink:#f2f4f5; --ink-2:#c1c8cb; --muted:#83898d; --line:#272d31; --line-strong:#333b40;
+    --accent:#3987e5; --accent-ink:#04101d;
+    --good:#0ca30c; --critical:#e66767; --warn:#c98500;
+    --series-unscreened:#5b9de8; --series-monthly:#5fcf9f;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0b0d0f; --surface:#15181b; --surface-2:#1b1f22; --surface-3:#20262a;
+  --ink:#f2f4f5; --ink-2:#c1c8cb; --muted:#83898d; --line:#272d31; --line-strong:#333b40;
+  --accent:#3987e5; --accent-ink:#04101d;
+  --good:#0ca30c; --critical:#e66767; --warn:#c98500;
+  --series-unscreened:#5b9de8; --series-monthly:#5fcf9f;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--page); color:var(--ink); font-family:var(--sans); line-height:1.5;}
+::selection{background:var(--accent); color:var(--accent-ink);}
+a{color:var(--accent);}
+.wrap{max-width:1180px; margin:0 auto; padding:28px 20px 80px;}
+header.masthead{
+  background:var(--surface); border:1px solid var(--line); border-radius:10px;
+  padding:22px 24px; margin-bottom:20px;
+}
+.eyebrow{font-family:var(--mono); font-weight:700; font-size:12px; letter-spacing:.14em; color:var(--accent); text-transform:uppercase;}
+h1{font-family:var(--mono); font-weight:700; font-size:clamp(21px,3vw,29px); margin:6px 0 8px; text-wrap:balance;}
+.subtitle{color:var(--ink-2); font-size:14px; max-width:78ch;}
+section{background:var(--surface); border:1px solid var(--line); border-radius:10px; margin-bottom:20px; overflow:hidden;}
+.sec-head{padding:16px 22px; border-bottom:1px solid var(--line); background:var(--surface-2);}
+.sec-head h2{font-family:var(--mono); font-weight:700; font-size:15px; margin:0 0 4px;}
+.sec-head .desc{font-size:13px; color:var(--ink-2); max-width:86ch;}
+.sec-body{padding:18px 22px;}
+.tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;}
+.tab-btn{font-family:var(--mono); font-size:12.5px; padding:6px 13px; border-radius:20px; border:1px solid var(--line-strong);
+  background:var(--surface); color:var(--ink-2); cursor:pointer;}
+.tab-btn.active{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.table-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:8px;}
+table{width:100%; border-collapse:collapse; font-size:12.5px; font-family:var(--mono);}
+th,td{padding:7px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums;}
+th:first-child,td:first-child{text-align:left; font-family:var(--sans);}
+th{background:var(--surface-2); color:var(--ink-2); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:.04em;}
+tbody tr:hover{background:var(--surface-2);}
+.pos{color:var(--good);} .neg{color:var(--critical);}
+.badge{display:inline-block; font-family:var(--sans); font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px;}
+.badge.b-good{background:color-mix(in srgb, var(--good) 16%, transparent); color:var(--good);}
+.badge.b-crit{background:color-mix(in srgb, var(--critical) 16%, transparent); color:var(--critical);}
+.badge.b-warn{background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn);}
+.badge.b-muted{background:var(--surface-3); color:var(--muted);}
+.legend{display:flex; gap:16px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-2); margin:2px 0 14px; font-family:var(--sans);}
+.legend .item{display:flex; align-items:center; gap:6px;}
+.legend .sw{width:14px; height:3px; border-radius:2px;}
+.chart-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:18px;}
+.chart-cell{border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:var(--surface-2);}
+.chart-cell .ct{font-family:var(--sans); font-weight:700; font-size:12.5px; margin-bottom:6px;}
+svg text{font-family:var(--mono); fill:var(--ink-2); font-size:9.5px;}
+.grid-line{stroke:var(--line); stroke-width:1;}
+.rec-card{background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:16px 18px;
+  border-top:3px solid var(--accent); margin-bottom:14px;}
+.rec-card .item-tag{font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.04em;}
+.rec-card .name{font-family:var(--sans); font-weight:700; font-size:15px; margin:4px 0 2px;}
+.rec-card .cond{font-size:12.5px; color:var(--ink-2); margin-bottom:10px;}
+.rec-card .metrics{display:flex; gap:18px; flex-wrap:wrap; font-family:var(--mono); font-size:14px; margin-bottom:8px;}
+.rec-card .metrics .m-val{font-weight:700; font-variant-numeric:tabular-nums;}
+.rec-card .metrics .m-lbl{font-size:10px; color:var(--muted); text-transform:uppercase; display:block; letter-spacing:.03em;}
+details.crosstab{margin-top:8px;}
+details.crosstab summary{cursor:pointer; font-family:var(--mono); font-size:12px; color:var(--accent);}
+.note{font-size:12.5px; color:var(--ink-2); background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:14px;}
+.pass-badge{font-family:var(--mono); font-size:12px; font-weight:700; padding:3px 10px; border-radius:6px;}
+.pass-badge.pass{background:color-mix(in srgb, var(--good) 16%, transparent); color:var(--good);}
+.pass-badge.fail{background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn);}
+.pass-badge.na{background:var(--surface-3); color:var(--muted);}
+.summary-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px;}
+.summary-card{background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; position:relative;}
+.summary-card .rank{position:absolute; top:12px; right:14px; font-family:var(--mono); font-size:20px; font-weight:700; color:var(--line-strong);}
+.summary-card .name{font-family:var(--sans); font-weight:700; font-size:13.5px; margin:0 40px 8px 0;}
+.summary-card .metrics{display:flex; gap:14px; font-family:var(--mono); font-size:13px; margin-bottom:8px;}
+.summary-card .metrics .m-val{font-weight:700; font-variant-numeric:tabular-nums;}
+.summary-card .metrics .m-lbl{font-size:9.5px; color:var(--muted); text-transform:uppercase; display:block;}
+.summary-card .take{font-size:12px; color:var(--ink-2); line-height:1.55;}
+.summary-prose{font-size:13.5px; color:var(--ink-2); line-height:1.7; max-width:92ch;}
+.summary-prose p{margin:0 0 10px;}
+.summary-prose b{color:var(--ink);}
+.rule-strip{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px;
+  background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:16px; font-family:var(--mono);}
+.rule-cell{background:var(--surface-2); padding:10px 14px;}
+.rule-cell .name{font-family:var(--sans); font-weight:700; font-size:12.5px; margin-bottom:6px;}
+.rule-cell .cond{font-family:var(--sans); font-size:11px; color:var(--ink-2); line-height:1.5; margin-bottom:8px; min-height:44px;}
+.rule-cell .row{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-2); margin-bottom:2px;}
+.rule-cell .row .v{color:var(--ink); font-weight:600;}
+.caveat-badge{cursor:help; font-family:var(--sans); font-size:10.5px; font-weight:600; padding:2px 7px; border-radius:12px; white-space:normal;}
+.caveat-badge.warn{background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn);}
+.caveat-badge.good{background:color-mix(in srgb, var(--good) 16%, transparent); color:var(--good);}
+.status-fresh{color:var(--accent); font-weight:700;}
+.status-held{color:var(--muted);}
+.portfolio-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:6px;}
+.portfolio-card{background:var(--surface-2); border:1px solid var(--line-strong); border-radius:10px; padding:14px 16px;
+  border-top:3px solid var(--accent); position:relative;}
+.portfolio-card.empty{border-top-color:var(--line-strong); opacity:.7;}
+.portfolio-card .slot{position:absolute; top:12px; right:14px; font-family:var(--mono); font-size:10.5px;
+  color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+.portfolio-card .strat{font-family:var(--sans); font-size:11.5px; color:var(--ink-2); margin-bottom:2px;}
+.portfolio-card .sym{font-family:var(--mono); font-weight:700; font-size:19px; margin-bottom:6px;}
+.portfolio-card .sym.empty{color:var(--muted); font-size:13px; font-weight:600;}
+.portfolio-card .row{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-2); margin-bottom:2px; font-family:var(--mono);}
+.portfolio-card .row .v{color:var(--ink); font-weight:600;}
+.portfolio-card .badges{margin:6px 0 4px; display:flex; gap:4px; flex-wrap:wrap;}
+.sizing-warn{font-size:11px; color:var(--warn); background:color-mix(in srgb, var(--warn) 12%, transparent);
+  border-radius:6px; padding:6px 8px; margin-top:8px; line-height:1.4; font-family:var(--sans);}
+.portfolio-totals{font-family:var(--mono); font-size:12.5px; color:var(--ink-2); margin-top:12px;}
+.portfolio-totals b{color:var(--ink);}
+tr.is-final-pick{background:color-mix(in srgb, var(--accent) 7%, transparent);}
+.final-pick-badge{display:inline-block; font-family:var(--sans); font-size:10.5px; font-weight:700; padding:2px 8px;
+  border-radius:12px; background:var(--accent); color:var(--accent-ink); margin-left:5px;}
+.sym-chip{display:inline-block; font-family:var(--mono); font-size:11.5px; padding:2px 8px; margin:2px 4px 2px 0;
+  border-radius:6px; background:var(--surface-3); color:var(--ink); cursor:help;}
+.sym-chip.fresh{background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); font-weight:700;}
+.hist-day-label{font-family:var(--mono); font-weight:700; font-size:12px; white-space:nowrap;}
+tr.anomaly-row{background:color-mix(in srgb, var(--warn) 9%, transparent);}
+.hist-summary{font-family:var(--mono); font-size:12.5px; color:var(--ink-2); margin:16px 0 10px;}
+.hist-summary b{color:var(--ink);}
+footer.notes{color:var(--muted); font-size:12px; padding:14px 2px; text-align:center;}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow">Trading Strategy Research &middot; 실전 배치 가이드</div>
+  <h1>상위5 전략 실전 적용 가이드</h1>
+  <div class="subtitle">A1_volatility_breakout, S8_lw_volatility_breakout, S13_nr7_breakout,
+    S17_fibonacci_retracement_bounce, S3_darvas_box — CAGR&divide;|MDD| 점수 최상위 5개 전략을
+    실제로 매매하기 전 확인할 4가지: 손익비(RR) 민감도, 월간 스크리닝의 손익비/수익률 상세,
+    재스크리닝시점 vs 진입시점 레짐 태깅 차이, 전략별 맞춤 레짐&times;시가총액 조건부 결과.
+    <a href="https://claude.ai/code/artifact/e86a455c-0f24-42cf-95ab-13fd630ccc98">전체 전략
+    마스터 대시보드</a>를 보완하는 별도 아티팩트입니다.</div>
+</header>
+
+<section id="sec-summary">
+  <div class="sec-head">
+    <h2>종합 결론 — 실전 배치 우선순위</h2>
+    <div class="desc">아래 4개 섹션 결과를 canonical RR 기준 CAGR&divide;|MDD| 점수로 종합 순위를 매기고,
+      섹션1~4를 관통하는 3가지 패턴을 정리했습니다.</div>
+  </div>
+  <div class="sec-body">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="rank">1</div>
+        <div class="name">S3 다바스 박스</div>
+        <div class="metrics"><div><span class="m-val pos">+8.1%</span><span class="m-lbl">CAGR</span></div>
+          <div><span class="m-val neg">-30.5%</span><span class="m-lbl">MDD</span></div>
+          <div><span class="m-val">0.266</span><span class="m-lbl">점수</span></div></div>
+        <div class="take">5개 중 MDD가 가장 작아 가장 안정적. 단 소형주에 국한하면 연환산이
+          +3.2%로 뚝 떨어짐(항목8) — 엣지가 중형/대형주 쪽에 더 실려 있음.</div>
+      </div>
+      <div class="summary-card">
+        <div class="rank">2</div>
+        <div class="name">A1 변동성 돌파</div>
+        <div class="metrics"><div><span class="m-val pos">+10.8%</span><span class="m-lbl">CAGR</span></div>
+          <div><span class="m-val neg">-44.7%</span><span class="m-lbl">MDD</span></div>
+          <div><span class="m-val">0.241</span><span class="m-lbl">점수</span></div></div>
+        <div class="take">안정성과 수익률의 균형점. S3와 마찬가지로 소형주 국한 시 +3.3%로
+          약해짐(항목4) — 이 전략도 엣지가 소형주 전용이 아님.</div>
+      </div>
+      <div class="summary-card">
+        <div class="rank">3</div>
+        <div class="name">S8 LW 변동성 돌파</div>
+        <div class="metrics"><div><span class="m-val pos">+16.9%</span><span class="m-lbl">CAGR</span></div>
+          <div><span class="m-val neg">-71.8%</span><span class="m-lbl">MDD</span></div>
+          <div><span class="m-val">0.235</span><span class="m-lbl">점수</span></div></div>
+        <div class="take">5개 중 CAGR 최고지만 MDD도 최대 — 고위험고수익. 약세장에서도
+          +7.1%로 의외로 견조하나(항목5) 이 슬라이스는 태깅방식 &plusmn;2%p 기준을 유일하게
+          못 넘겨(섹션3) 신뢰도를 한 단계 낮춰서 볼 것.</div>
+      </div>
+      <div class="summary-card">
+        <div class="rank">4</div>
+        <div class="name">S13 NR7 돌파</div>
+        <div class="metrics"><div><span class="m-val pos">+13.5%</span><span class="m-lbl">CAGR(RR3)</span></div>
+          <div><span class="m-val neg">-63.7%</span><span class="m-lbl">MDD</span></div>
+          <div><span class="m-val">0.213</span><span class="m-lbl">점수</span></div></div>
+        <div class="take"><b>RR을 3→2로 바꾸면 점수 0.257(CAGR +16.7%)로 사실상 1~2위권 도약</b> —
+          canonical RR이 monthly 스크리닝 하에서는 최적이 아님(섹션1 재검토 대상). 유니버스를
+          소형+중형으로 넓히면 +21.5%로 급등(항목6).</div>
+      </div>
+      <div class="summary-card">
+        <div class="rank">5</div>
+        <div class="name">S17 피보나치 되돌림 반등</div>
+        <div class="metrics"><div><span class="m-val pos">+13.5%</span><span class="m-lbl">CAGR</span></div>
+          <div><span class="m-val neg">-63.4%</span><span class="m-lbl">MDD</span></div>
+          <div><span class="m-val">0.213</span><span class="m-lbl">점수</span></div></div>
+        <div class="take">레짐/시총 제한을 아예 안 걸 때(무필터) 5개 전략 통틀어 최고 성과
+          +25.8%(항목7) — 유니버스를 좁히지 말고 쓸 때 가장 강력.</div>
+      </div>
+    </div>
+    <div class="summary-prose">
+      <p><b>① 손익비:</b> 대부분 canonical RR이 이미 최적점 근처지만 <b>S13만 예외</b> — 월간
+        스크리닝 하에서는 RR=2가 RR=3(canonical)보다 점수상 뚜렷이 낫습니다(0.257 vs 0.213).
+        부분 이익실현을 고려한다면, CAGR이 낮은 RR에서 이미 정점을 찍는 <b>S8(RR=3~4 사이 정체)과
+        S3(RR=2 이후 하락)</b>가 스케일아웃의 잠재 이득이 더 큰 후보입니다.</p>
+      <p><b>② 레짐&times;시총 조건부 결과는 5개를 두 그룹으로 가릅니다:</b> S13/S17은 유니버스를
+        소형주로 좁히지 <b>않을수록</b> 헤드라인 CAGR보다 훨씬 강해지고(+21~26%), 반대로 A1/S3는
+        소형주에 국한하면 헤드라인 대비 크게 약해집니다(+3%대, 헤드라인은 +8~11%) — A1/S3의
+        엣지는 중형/대형주 쪽에 더 실려 있고, S13/S17은 유니버스를 넓게 가져갈수록 유리합니다.</p>
+      <p><b>③ 레짐 태깅 신뢰도:</b> 4/5 전략은 재스크리닝시점과 진입시점 중 어느 쪽으로 레짐을
+        재도 결과가 &plusmn;2%p 이내로 같습니다(안심하고 써도 됨). <b>S8의 "약세장만" 슬라이스만
+        유일하게 기준을 넘었고</b>(표본도 n=276~366로 작음) — S8을 약세장 방어용으로 쓸 계획이라면
+        이 수치는 참고용으로만 보는 게 안전합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sec-portfolio">
+  <div class="sec-head">
+    <h2>오늘의 실전 포트폴리오 — 4전략은 1종목, 피보나치(S17)는 추천종목 전체</h2>
+    <div class="desc" id="portfolio-desc">5개 전략의 capacity를 그대로 합치면(5+15+10+10+5=45종목) 한 계좌로
+      운용 불가능합니다. 전략간 교체기준(시가총액/손익비/시간/신호강도)은 단위가 달라 백테스트로 검증된
+      교차전략 비교기준이 없으므로, 기본은 <b>전략당 1위 후보 1개만</b> 채택합니다(아래 실전 사용법 표의
+      "우선순위" 열 1위). 단 <b>S17(피보나치 되돌림 반등)</b>은 &sect;68 항목7에서 5개 전략 중 최고
+      연환산(+25.8%, 레짐 무관)으로 검증됐으므로, <b>그 전략의 추천종목(capacity 이내 전체)을 모두</b>
+      포함합니다. 오늘 후보가 없는 전략은 그 슬롯을 비웁니다(다른 전략에 재배정하지 않음). 종목당 투입금액은
+      (총자본 / 오늘 최종 채택 종목 수)로 상한을 둬 매일 채택 수에 맞춰 재분배됩니다.</div>
+  </div>
+  <div class="sec-body">
+    <div class="portfolio-grid" id="portfolio-grid"></div>
+    <div class="portfolio-totals" id="portfolio-totals"></div>
+  </div>
+</section>
+
+<section id="sec-history">
+  <div class="sec-head">
+    <h2>최근 10거래일 히스토리 — 일자별 실전 채택 + 이탈 이벤트</h2>
+    <div class="desc" id="history-desc"></div>
+  </div>
+  <div class="sec-body">
+    <div class="note" id="history-note"></div>
+    <div class="table-scroll"><table id="history-table1">
+      <thead><tr><th>날짜</th><th>A1 변동성돌파</th><th>S8 LW변동성돌파</th><th>S13 NR7돌파</th><th>S3 다바스박스</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="table-scroll" style="margin-top:14px;"><table id="history-table2">
+      <thead><tr><th>날짜</th><th>S17 피보나치 되돌림 반등 — 그날의 추천종목 전체</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="hist-summary" id="history-summary"></div>
+    <div class="table-scroll"><table id="history-events">
+      <thead><tr><th>이탈/청산일 (감지일)</th><th>전략</th><th>종목</th><th>이벤트</th><th>상세</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="sec-live">
+  <div class="sec-head">
+    <h2>실전 사용법 — 운용 규칙 + 지금 시점 신호</h2>
+    <div class="desc" id="live-desc">기존 대시보드의 "오늘의 추천 종목"(top4, 고정 스냅샷 스크리닝, canonical RR)
+      계산 방식을 그대로 재사용하되, 이번 세션 결과를 반영해 갱신했습니다: <b>top4→top5</b>(S17b 대신
+      RR 스윕이 가능한 원본 S17 포함), <b>S13의 손익비를 canonical 3→2로 갱신</b>(종합결론 참고),
+      각 신호에 <b>현재 레짐·시가총액구간과 §68 조건부 caveat</b>을 붙였습니다. 아래 표는 전략별
+      capacity(5~15) 전체 기준 상세이고, <b>실제로 채택할 종목</b>(A1/S8/S13/S3 1위 + S17 추천종목 전체)은
+      위 "오늘의 실전 포트폴리오" 섹션(파란 배경 + "실전채택" 배지 표시행)을 보세요.
+      <br><b>스크립트(build_top5_live_playbook.py)는 매일 실행해도 됩니다</b> — 40종목 유니버스
+      재스크리닝은 마지막 재스크리닝으로부터 21거래일이 지났을 때만 자동으로 실행되고, 그 전엔
+      저장된 유니버스를 유지한 채 진입신호만 매일 새로 체크합니다(아래 note 참고). 즉 "월간
+      재스크리닝 + 매일 신호 체크"가 올바른 운용 방식이며, 매일 다시 스크리닝하는 게 아닙니다.</div>
+  </div>
+  <div class="sec-body">
+    <div class="note" id="live-note"></div>
+    <div class="rule-strip" id="live-rules"></div>
+    <div class="table-scroll"><table id="live-table">
+      <thead><tr>
+        <th>전략</th><th>우선순위</th><th>종목</th><th>상태</th><th>현재가</th><th>진입가</th><th>스탑가</th>
+        <th>스탑%</th><th>목표가</th><th>매수주식수</th><th>투입금액</th><th>레짐</th><th>시총구간</th><th>참고</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="sec-rr">
+  <div class="sec-head">
+    <h2>1&nbsp;&middot;&nbsp; 손익비(RR) 1:1~1:4 민감도 — 무스크리닝 전체유니버스</h2>
+    <div class="desc">각 전략은 원래 손익비(RR) 하나(canonical 값)로만 검증됐습니다. 여기서는
+      RR&isin;{1,2,3,4}를 전부 스윕해 트레이드 기대값(E[R])과 실제 포트폴리오 CAGR/MDD가 어떻게
+      바뀌는지 보여줍니다. <b>차이가 작다면</b> 목표가 하나에 몰빵하지 않고 스윙처럼 구간별 부분
+      이익실현을 고려할 근거가 됩니다 — 단 부분청산 자체의 백테스트는 이번 라운드에는 포함하지
+      않았고(다음 단계로 보류), 여기서는 RR 선택 자체의 민감도만 보여줍니다.</div>
+  </div>
+  <div class="sec-body">
+    <div class="chart-grid" id="rr-charts"></div>
+    <div class="table-scroll"><table id="rr-table">
+      <thead><tr>
+        <th>전략</th><th>RR</th><th>표본수</th><th>E[R]</th><th>승률</th>
+        <th>CAGR</th><th>MDD</th><th>Sharpe</th><th>검증결과</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="sec-monthly">
+  <div class="sec-head">
+    <h2>2&nbsp;&middot;&nbsp; 월간 스크리닝 손익비/수익률 상세</h2>
+    <div class="desc">"월간 재스크리닝이 최고"라는 기존 결론(CAGR/MDD만 있었음)에 손익비/수익률
+      단위 상세를 더했습니다. <b>스크리닝 전(원본, 4000+종목 후보군에서 스크린한 40종목) 사전
+      트레이드</b>(raw, capacity 제약 전)와 <b>실제 배치 가능한(capacity 강제) 필터 후 결과</b>를
+      나란히 비교하고, RR을 바꿔가며 어떻게 달라지는지도 함께 보여줍니다. 위 섹션1(무스크리닝)과
+      비교하면 "스크리닝 자체가 바꾸는 것"과 "RR이 바꾸는 것"을 구분할 수 있습니다.</div>
+  </div>
+  <div class="sec-body">
+    <div class="chart-grid" id="monthly-charts"></div>
+    <div class="legend">
+      <span class="item"><span class="sw" style="background:var(--series-unscreened)"></span>무스크리닝(섹션1)</span>
+      <span class="item"><span class="sw" style="background:var(--series-monthly)"></span>월간 스크리닝(capacity 제약 후)</span>
+    </div>
+    <div class="table-scroll"><table id="monthly-table">
+      <thead><tr>
+        <th>전략</th><th>RR</th><th>동시보유</th><th>교체기준</th>
+        <th>사전 표본(raw)</th><th>E[R](raw)</th><th>승률(raw)</th>
+        <th>배치 표본(filled)</th><th>승률(filled)</th><th>CAGR</th><th>MDD</th><th>검증결과</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="sec-tagging">
+  <div class="sec-head">
+    <h2>3&nbsp;&middot;&nbsp; 재스크리닝시점 vs 진입시점 — 레짐 태깅 비교</h2>
+    <div class="desc">월간 스크리닝은 매 &asymp;21거래일마다 유니버스를 다시 뽑는데, 실제 진입은
+      그 스크리닝 시점으로부터 최대 21일 뒤에 일어날 수 있습니다. "이 전략이 약세장에서
+      좋다/나쁘다"를 말할 때 <b>레짐을 스크리닝 시점 기준으로 잴지, 실제 진입일 기준으로 잴지</b>에
+      따라 결론이 달라질 수 있는지 확인했습니다 — 두 방식의 연환산 수익률(부트스트랩 리샘플링,
+      R-multiple 기반) 차이가 &plusmn;2%p 이내면 "태깅 방식은 중요하지 않다"고 볼 수 있습니다.</div>
+  </div>
+  <div class="sec-body">
+    <div class="table-scroll"><table id="tagging-table">
+      <thead><tr>
+        <th>전략</th><th>적용 레짐필터</th><th>스크리닝시점 태깅 CAGR</th><th>진입시점 태깅 CAGR</th>
+        <th>차이</th><th>&plusmn;2%p 이내</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div id="tagging-appendix"></div>
+  </div>
+</section>
+
+<section id="sec-conditions">
+  <div class="sec-head">
+    <h2>4&nbsp;&middot;&nbsp; 전략별 맞춤 조건 실험 (레짐&times;시가총액)</h2>
+    <div class="desc">5개 전략 각각에 대해 사용자가 지정한 정확한 조건(레짐&times;시가총액 결합)의
+      결과입니다. 레짐 태깅은 섹션3에서 &plusmn;2%p 기준을 통과한 방식(기본 진입일 기준)을
+      썼고, 통과 못 한 전략은 카드에 caveat로 표시됩니다. 카드 아래 "전체 교차표 펼치기"를 누르면
+      3&times;3(레짐&times;시총) 전체 칸을 볼 수 있습니다 — 표본이 30건 미만인 칸은 "참고용"으로
+      표시됩니다(CLAUDE.md 최소 표본 방어선).</div>
+  </div>
+  <div class="sec-body" id="condition-cards"></div>
+</section>
+
+<footer class="notes">
+  상위5 전략 실전 적용 가이드 &middot; 데이터: build_top5_rr_sweep_unscreened.py /
+  build_top5_rr_sweep_monthly_cadence.py / build_top5_regime_tagging_comparison.py /
+  build_top5_regime_tercile_breakdown.py &middot; 전체 배경/방법론은
+  <a href="https://claude.ai/code/artifact/e86a455c-0f24-42cf-95ab-13fd630ccc98">전체 전략
+  마스터 대시보드</a> 참고
+</footer>
+</div>
+
+<script type="application/json" id="rrsweep-unscreened-data">__RRSWEEP_UNSCREENED_JSON__</script>
+<script type="application/json" id="rrsweep-monthly-data">__RRSWEEP_MONTHLY_JSON__</script>
+<script type="application/json" id="regime-tagging-data">__REGIME_TAGGING_JSON__</script>
+<script type="application/json" id="regime-tercile-data">__REGIME_TERCILE_JSON__</script>
+<script type="application/json" id="live-signals-data">__LIVE_SIGNALS_JSON__</script>
+<script type="application/json" id="historical-10day-data">__HISTORICAL_10DAY_JSON__</script>
+
+<script>
+const STRAT_LABEL = {
+  "A1_volatility_breakout": "A1 변동성 돌파",
+  "S8_lw_volatility_breakout": "S8 LW 변동성 돌파",
+  "S13_nr7_breakout": "S13 NR7 돌파",
+  "S17_fibonacci_retracement_bounce": "S17 피보나치 되돌림 반등",
+  "S3_darvas_box": "S3 다바스 박스",
+};
+const STRAT_ORDER = Object.keys(STRAT_LABEL);
+const ITEM_COND_LABEL = {
+  4: "약세장 제외(강세+횡보) &times; 소형주",
+  5: "약세장 &times; 전체 시가총액(무분류)",
+  6: "강세+횡보 &times; 소형+중형",
+  7: "전체 레짐(무필터) &times; 소형+중형",
+  8: "강세+횡보 &times; 소형주",
+};
+
+function pct(v, digits=1){ return (v===null||v===undefined||isNaN(v)) ? "&mdash;" : (v*100).toFixed(digits)+"%"; }
+function signClass(v){ return (v===null||v===undefined||isNaN(v)) ? "" : (v>=0 ? "pos" : "neg"); }
+function num(v, digits=2){ return (v===null||v===undefined||isNaN(v)) ? "&mdash;" : v.toFixed(digits); }
+function verdictBadge(v){
+  if(!v) return "";
+  const cls = v.indexOf("생존")>=0 ? "b-good" : (v.indexOf("참고")>=0 ? "b-warn" : "b-crit");
+  return `<span class="badge ${cls}">${v}</span>`;
+}
+
+function el(tag, attrs, children){
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  (children||[]).forEach(c=>e.appendChild(c));
+  return e;
+}
+
+// 소형 선그래프: x=RR(1..4), 여러 series {label, color, values:[v1..v4]}
+function miniLineChart(container, series, opts){
+  opts = opts || {};
+  const W=190, H=110, PAD_L=32, PAD_R=8, PAD_T=8, PAD_B=18;
+  const allVals = series.flatMap(s=>s.values.filter(v=>v!==null && !isNaN(v)));
+  if(!allVals.length) return;
+  let vmin = Math.min(...allVals), vmax = Math.max(...allVals);
+  if(vmin===vmax){ vmin -= 0.01; vmax += 0.01; }
+  const pad = (vmax-vmin)*0.12;
+  vmin -= pad; vmax += pad;
+  const x = i => PAD_L + (i/3)*(W-PAD_L-PAD_R);
+  const y = v => (H-PAD_B) - ((v-vmin)/(vmax-vmin))*(H-PAD_T-PAD_B);
+
+  const svg = el("svg", {width:W, height:H, viewBox:`0 0 ${W} ${H}`});
+  // grid + zero line if in range
+  [vmin, (vmin+vmax)/2, vmax].forEach(gv=>{
+    svg.appendChild(el("line", {class:"grid-line", x1:PAD_L, x2:W-PAD_R, y1:y(gv), y2:y(gv)}));
+  });
+  svg.appendChild(el("text", {x:2, y:y(vmax)+3}, [document.createTextNode((opts.fmt?opts.fmt(vmax):vmax.toFixed(2)))]));
+  svg.appendChild(el("text", {x:2, y:y(vmin)+3}, [document.createTextNode((opts.fmt?opts.fmt(vmin):vmin.toFixed(2)))]));
+  [0,1,2,3].forEach(i=>{
+    svg.appendChild(el("text", {x:x(i), y:H-4, "text-anchor":"middle"}, [document.createTextNode(String(i+1))]));
+  });
+
+  series.forEach(s=>{
+    const pts = s.values.map((v,i)=> v===null||isNaN(v) ? null : [x(i), y(v)]);
+    const validPts = pts.filter(p=>p!==null);
+    if(validPts.length>=2){
+      const d = validPts.map((p,i)=> (i===0?"M":"L")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+      svg.appendChild(el("path", {d, fill:"none", stroke:s.color, "stroke-width":2}));
+    }
+    pts.forEach(p=>{ if(p) svg.appendChild(el("circle", {cx:p[0], cy:p[1], r:2.5, fill:s.color})); });
+  });
+  container.appendChild(svg);
+}
+
+function buildChartCell(parent, title, series, fmt){
+  const cell = document.createElement("div");
+  cell.className = "chart-cell";
+  const ct = document.createElement("div");
+  ct.className = "ct";
+  ct.textContent = title;
+  cell.appendChild(ct);
+  miniLineChart(cell, series, {fmt});
+  parent.appendChild(cell);
+}
+
+// ---- Section 1: RR sweep, unscreened ----
+function renderSection1(){
+  const data = JSON.parse(document.getElementById("rrsweep-unscreened-data").textContent);
+  const byStrat = {};
+  data.forEach(r=>{ (byStrat[r.strategy] = byStrat[r.strategy]||[]).push(r); });
+
+  const chartsEl = document.getElementById("rr-charts");
+  STRAT_ORDER.forEach(name=>{
+    const rows = (byStrat[name]||[]).sort((a,b)=>a.rr-b.rr);
+    const values = [1,2,3,4].map(rr=>{ const r = rows.find(x=>x.rr===rr); return r? r.cagr : null; });
+    buildChartCell(chartsEl, STRAT_LABEL[name] + " (CAGR by RR)",
+      [{label:"CAGR", color:"var(--series-unscreened)", values}], v=>(v*100).toFixed(0)+"%");
+  });
+
+  const tbody = document.querySelector("#rr-table tbody");
+  STRAT_ORDER.forEach(name=>{
+    (byStrat[name]||[]).sort((a,b)=>a.rr-b.rr).forEach(r=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${STRAT_LABEL[name]}</td><td>1:${r.rr.toFixed(0)}</td><td>${r.n_trades}</td>
+        <td class="${signClass(r.expected_return_R)}">${num(r.expected_return_R,3)}</td><td>${pct(r.win_rate)}</td>
+        <td class="${signClass(r.cagr)}">${pct(r.cagr)}</td><td class="neg">${pct(r.max_drawdown!==undefined?r.max_drawdown:r.mdd)}</td>
+        <td>${num(r.sharpe)}</td><td>${verdictBadge(r.verdict)}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+// ---- Section 2: RR sweep, monthly screened (vs unscreened) ----
+function renderSection2(){
+  const monthly = JSON.parse(document.getElementById("rrsweep-monthly-data").textContent);
+  const unscreened = JSON.parse(document.getElementById("rrsweep-unscreened-data").textContent);
+  const byStratM = {}; monthly.forEach(r=>{ (byStratM[r.strategy]=byStratM[r.strategy]||[]).push(r); });
+  const byStratU = {}; unscreened.forEach(r=>{ (byStratU[r.strategy]=byStratU[r.strategy]||[]).push(r); });
+
+  const chartsEl = document.getElementById("monthly-charts");
+  STRAT_ORDER.forEach(name=>{
+    const rowsM = (byStratM[name]||[]).sort((a,b)=>a.rr-b.rr);
+    const rowsU = (byStratU[name]||[]).sort((a,b)=>a.rr-b.rr);
+    const valuesM = [1,2,3,4].map(rr=>{ const r=rowsM.find(x=>x.rr===rr); return r? r.cagr : null; });
+    const valuesU = [1,2,3,4].map(rr=>{ const r=rowsU.find(x=>x.rr===rr); return r? r.cagr : null; });
+    buildChartCell(chartsEl, STRAT_LABEL[name] + " (CAGR by RR)",
+      [{label:"무스크리닝", color:"var(--series-unscreened)", values:valuesU},
+       {label:"월간스크리닝", color:"var(--series-monthly)", values:valuesM}],
+      v=>(v*100).toFixed(0)+"%");
+  });
+
+  const tbody = document.querySelector("#monthly-table tbody");
+  STRAT_ORDER.forEach(name=>{
+    (byStratM[name]||[]).sort((a,b)=>a.rr-b.rr).forEach(r=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${STRAT_LABEL[name]}</td><td>1:${r.rr.toFixed(0)}</td><td>${r.capacity}</td><td>${r.rotation}</td>
+        <td>${r.n_trades_raw}</td><td class="${signClass(r.expected_return_R_raw)}">${num(r.expected_return_R_raw,3)}</td>
+        <td>${pct(r.win_rate_raw)}</td><td>${r.n_trades_filled}</td><td>${pct(r.win_rate_filled)}</td>
+        <td class="${signClass(r.cagr)}">${pct(r.cagr)}</td><td class="neg">${pct(r.mdd)}</td><td>${verdictBadge(r.verdict)}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+// ---- Section 3: regime tagging comparison ----
+function renderSection3(){
+  const data = JSON.parse(document.getElementById("regime-tagging-data").textContent);
+  const tbody = document.querySelector("#tagging-table tbody");
+  const appendixEl = document.getElementById("tagging-appendix");
+  data.forEach(r=>{
+    const tr = document.createElement("tr");
+    if(!r.applicable){
+      tr.innerHTML = `<td>${STRAT_LABEL[r.strategy]||r.strategy}</td><td>${r.regime_filter_used}</td>
+        <td colspan="3" style="text-align:center; color:var(--muted);">${r.note}</td>
+        <td><span class="pass-badge na">N/A</span></td>`;
+    } else {
+      const passCls = r.pass_2pct_threshold ? "pass" : "fail";
+      const passTxt = r.pass_2pct_threshold===null ? "N/A" : (r.pass_2pct_threshold ? "예" : "아니오");
+      tr.innerHTML = `<td>${STRAT_LABEL[r.strategy]||r.strategy}</td><td>${r.regime_filter_used}</td>
+        <td class="${signClass(r.annualized_return_screen_tag)}">${pct(r.annualized_return_screen_tag)} (n=${r.n_trades_screen_tag})</td>
+        <td class="${signClass(r.annualized_return_entry_tag)}">${pct(r.annualized_return_entry_tag)} (n=${r.n_trades_entry_tag})</td>
+        <td>${pct(r.diff_pp)}</td><td><span class="pass-badge ${passCls}">${passTxt}</span></td>`;
+    }
+    tbody.appendChild(tr);
+
+    const det = document.createElement("details");
+    det.className = "crosstab";
+    const sum = document.createElement("summary");
+    sum.textContent = `${STRAT_LABEL[r.strategy]||r.strategy} — 레짐&times;태깅방식 상세 펼치기`;
+    det.appendChild(sum);
+    const wrap = document.createElement("div");
+    wrap.className = "table-scroll";
+    wrap.style.marginTop = "8px";
+    const t = document.createElement("table");
+    t.innerHTML = `<thead><tr><th>레짐</th><th>태깅방식</th><th>표본수</th><th>연환산수익률</th></tr></thead>`;
+    const tb = document.createElement("tbody");
+    (r.appendix||[]).forEach(a=>{
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${a.regime}</td><td>${a.tagging_method==="entry_date"?"진입시점":"스크리닝시점"}</td>
+        <td>${a.n_trades}</td><td class="${signClass(a.annualized_return)}">${pct(a.annualized_return)}</td>`;
+      tb.appendChild(row);
+    });
+    t.appendChild(tb);
+    wrap.appendChild(t);
+    det.appendChild(wrap);
+    appendixEl.appendChild(det);
+  });
+}
+
+// ---- Section 4: regime x tercile condition cards ----
+function renderSection4(){
+  const data = JSON.parse(document.getElementById("regime-tercile-data").textContent);
+  const container = document.getElementById("condition-cards");
+  const byStrat = {};
+  data.forEach(r=>{ (byStrat[r.strategy]=byStrat[r.strategy]||[]).push(r); });
+
+  STRAT_ORDER.forEach(name=>{
+    const rows = byStrat[name]||[];
+    const headline = rows.find(r=>!r.is_full_crosstab_cell);
+    const crosstab = rows.filter(r=>r.is_full_crosstab_cell);
+    if(!headline) return;
+
+    const card = document.createElement("div");
+    card.className = "rec-card";
+    const caveatHtml = headline.regime_tagging_caveat
+      ? `<span class="badge b-warn">태깅방식 &plusmn;2% 초과 — 섹션3 참고</span>` : "";
+    card.innerHTML = `
+      <div class="item-tag">항목 ${headline.answers_item}</div>
+      <div class="name">${STRAT_LABEL[name]}</div>
+      <div class="cond">조건: ${ITEM_COND_LABEL[headline.answers_item]} ${caveatHtml}</div>
+      <div class="metrics">
+        <div><span class="m-val ${signClass(headline.expectancy_R)}">${num(headline.expectancy_R,3)}</span><span class="m-lbl">E[R]</span></div>
+        <div><span class="m-val">${pct(headline.win_rate)}</span><span class="m-lbl">승률</span></div>
+        <div><span class="m-val ${signClass(headline.annualized_return_bootstrap)}">${pct(headline.annualized_return_bootstrap)}</span><span class="m-lbl">연환산(부트스트랩)</span></div>
+        <div><span class="m-val">${headline.n_trades}</span><span class="m-lbl">표본수</span></div>
+        <div>${verdictBadge(headline.verdict)}</div>
+      </div>`;
+
+    const det = document.createElement("details");
+    det.className = "crosstab";
+    const sum = document.createElement("summary");
+    sum.textContent = "전체 교차표(레짐&times;시가총액) 펼치기";
+    det.appendChild(sum);
+    const wrap = document.createElement("div");
+    wrap.className = "table-scroll";
+    wrap.style.marginTop = "8px";
+    const t = document.createElement("table");
+    t.innerHTML = `<thead><tr><th>레짐</th><th>시가총액</th><th>표본수</th><th>승률</th><th>E[R]</th><th>연환산</th><th>검증결과</th></tr></thead>`;
+    const tb = document.createElement("tbody");
+    crosstab.forEach(c=>{
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${c.regime_filter}</td><td>${c.tercile_filter}</td><td>${c.n_trades}</td>
+        <td>${pct(c.win_rate)}</td><td class="${signClass(c.expectancy_R)}">${num(c.expectancy_R,3)}</td>
+        <td class="${signClass(c.annualized_return_bootstrap)}">${pct(c.annualized_return_bootstrap)}</td><td>${verdictBadge(c.verdict)}</td>`;
+      tb.appendChild(row);
+    });
+    t.appendChild(tb);
+    wrap.appendChild(t);
+    det.appendChild(wrap);
+    card.appendChild(det);
+    container.appendChild(card);
+  });
+}
+
+// ---- Section portfolio: 오늘의 실전 포트폴리오(전략당 1종목, 합계 5종목) ----
+const REGIME_LABEL = {bull:"강세장", bear:"약세장", sideways:"횡보장"};
+
+function renderSectionPortfolio(){
+  const data = JSON.parse(document.getElementById("live-signals-data").textContent);
+  const grid = document.getElementById("portfolio-grid");
+  const entries = data.global_portfolio || [];
+  let nFilled = 0, totalCapital = 0, totalRisk = 0, nZeroShares = 0;
+
+  STRAT_ORDER.forEach(name=>{
+    const picks = entries.filter(x=>x.strategy===name && x.has_signal);
+    if(!picks.length){
+      const card = document.createElement("div");
+      card.className = "portfolio-card empty";
+      card.innerHTML = `<div class="slot">${STRAT_LABEL[name]}</div>
+        <div class="sym empty">오늘 신호 없음 — 슬롯 비움</div>`;
+      grid.appendChild(card);
+      return;
+    }
+    picks.forEach(g=>{
+      nFilled++;
+      totalCapital += g.capital_committed_usd || 0;
+      totalRisk += g.risk_usd || 0;
+      if(g.shares === 0) nZeroShares++;
+      const statusHtml = g.is_fresh_entry
+        ? `<span class="status-fresh">신규진입</span>`
+        : `<span class="status-held">보유연장(${g.open_since})</span>`;
+      const rankHtml = g.n_picks_this_strategy > 1 ? ` &middot; #${g.priority_rank}/${g.n_picks_this_strategy}` : "";
+      const caveatHtml = (g.caveats||[]).map(c=>
+        `<span class="caveat-badge ${c.kind}" title="${c.text.replace(/"/g,"&quot;")}">${c.label}</span>`
+      ).join(" ");
+      const warnHtml = g.sizing_warning ? `<div class="sizing-warn">&#9888; ${g.sizing_warning}</div>` : "";
+      const card = document.createElement("div");
+      card.className = "portfolio-card";
+      card.innerHTML = `<div class="slot">${statusHtml}${rankHtml}</div>
+        <div class="strat">${STRAT_LABEL[name]}</div>
+        <div class="sym">${g.symbol}</div>
+        <div class="row"><span>현재가</span><span class="v">$${num(g.close)}</span></div>
+        <div class="row"><span>진입가</span><span class="v">$${num(g.entry_price)}</span></div>
+        <div class="row"><span>스탑가</span><span class="v neg">$${num(g.stop_price)} (${pct(g.stop_pct)})</span></div>
+        <div class="row"><span>목표가</span><span class="v">$${num(g.target_price)} (1:${g.rr.toFixed(1)})</span></div>
+        <div class="row"><span>매수주식수</span><span class="v">${g.shares}주</span></div>
+        <div class="row"><span>투입금액</span><span class="v">$${num(g.capital_committed_usd,0)}</span></div>
+        <div class="row"><span>레짐&middot;시총</span><span class="v">${REGIME_LABEL[g.current_regime]||g.current_regime} &middot; ${g.mktcap_tercile||"&mdash;"}</span></div>
+        <div class="badges">${caveatHtml}</div>
+        ${warnHtml}`;
+      grid.appendChild(card);
+    });
+  });
+
+  document.getElementById("portfolio-totals").innerHTML =
+    `실제 채택 종목 수: <b>${nFilled}</b>(A1/S8/S13/S3 각 1위 + S17 추천종목 전체) &middot; `+
+    `합계 투입금액(예시, 종목당 총자본/채택수 상한): <b>$${totalCapital.toFixed(0)}</b> &middot; `+
+    `합계 리스크(예시): <b>$${totalRisk.toFixed(0)}</b>`+
+    (nZeroShares>0 ? ` &middot; <span style="color:var(--warn)">계좌규모상 매수 보류 ${nZeroShares}건 — 카드 내 경고 참고</span>` : "");
+}
+
+// ---- Section history: 최근 10거래일 일자별 실전채택 + 이탈 이벤트 ----
+const ONE_PICK_STRATS = ["A1_volatility_breakout","S8_lw_volatility_breakout","S13_nr7_breakout","S3_darvas_box"];
+const REASON_BADGE_CLASS = {
+  "우선순위 이탈": "b-muted",
+  "포지션 종료(스탑 히트)": "b-crit",
+  "포지션 종료(목표가 도달)": "b-good",
+  "포지션 종료(원인 불명확)": "b-warn",
+  "신호 소멸(원인 확인 필요)": "b-warn",
+};
+
+function renderSectionHistory(){
+  const data = JSON.parse(document.getElementById("historical-10day-data").textContent);
+  const dates = data.as_of_days;
+
+  document.getElementById("history-desc").innerHTML =
+    `최근 ${dates.length}거래일(${dates[0]}&nbsp;~&nbsp;${dates[dates.length-1]}) 각각에 대해 위 "오늘의 실전 포트폴리오"와 `+
+    `동일한 규칙(A1/S8/S13/S3=우선순위 1위만, S17=within_capacity 전체)을 되돌려 계산했습니다. 신호(entry 조건/스탑가/목표가)는 `+
+    `각 날짜까지의 데이터만 인과적으로 사용해 룩어헤드가 없습니다. 종목에 마우스를 올리면 신규진입인지 며칠째 보유중인지 뜹니다.`;
+
+  document.getElementById("history-note").innerHTML =
+    `유니버스(40종목, ${data.universe_screen_date} 재스크리닝)를 ${dates.length}거래일 전체에 소급 적용한 근사입니다`+
+    (data.n_days_before_screen>0
+      ? ` — <b>${data.n_days_before_screen}일은 실제 재스크리닝일(${data.universe_screen_date}) 이전</b>이라 그 시점의 `+
+        `'진짜 라이브 유니버스'는 존재하지 않았습니다(이 시스템 자체가 그날 처음 가동돼 최초 재스크리닝이 이뤄짐).`
+      : "")+
+    ` 재스크리닝 주기(21거래일)보다 짧은 구간이라, 실제로 계속 운용 중이었다면 유니버스가 고정돼 있었을 구간과 대체로 일치하는 근사치입니다.`;
+
+  const t1 = document.querySelector("#history-table1 tbody");
+  dates.forEach(d=>{
+    const byStrat = {};
+    (data.daily[d]||[]).forEach(r=>{ byStrat[r.strategy]=r; });
+    const tr = document.createElement("tr");
+    let html = `<td class="hist-day-label">${d}</td>`;
+    ONE_PICK_STRATS.forEach(name=>{
+      const r = byStrat[name];
+      html += r
+        ? `<td><span class="${r.is_fresh_entry?'status-fresh':'status-held'}" title="${r.is_fresh_entry?'신규진입':'보유중('+r.open_since+'~)'}">${r.symbol}</span></td>`
+        : `<td style="color:var(--muted)">&mdash;</td>`;
+    });
+    tr.innerHTML = html;
+    t1.appendChild(tr);
+  });
+
+  const t2 = document.querySelector("#history-table2 tbody");
+  dates.forEach(d=>{
+    const rows = (data.daily[d]||[]).filter(r=>r.strategy==="S17_fibonacci_retracement_bounce")
+      .sort((a,b)=>a.priority_rank-b.priority_rank);
+    const chips = rows.map(r=>
+      `<span class="sym-chip ${r.is_fresh_entry?'fresh':''}" title="${r.is_fresh_entry?'신규진입':'보유중('+r.open_since+'~)'}">${r.symbol}</span>`
+    ).join("");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="hist-day-label">${d}</td><td style="text-align:left; white-space:normal;">${chips||"&mdash;"}</td>`;
+    t2.appendChild(tr);
+  });
+
+  const transitions = data.transitions||[];
+  const nNewEntries = transitions.filter(t=>t.event).length;
+  const nRealExits = transitions.filter(t=>t.reason && t.reason!=="우선순위 이탈").length;
+  const nPriorityChurn = transitions.filter(t=>t.reason==="우선순위 이탈").length;
+  const nAnomalies = transitions.filter(t=>t.data_anomaly).length;
+  document.getElementById("history-summary").innerHTML =
+    `구간 내 이벤트 ${transitions.length}건: 신규 실전채택 <b>${nNewEntries}</b>건 &middot; `+
+    `실제 포지션 종료 <b>${nRealExits}</b>건 &middot; 우선순위 재배정(포지션은 유지) <b>${nPriorityChurn}</b>건`+
+    (nAnomalies>0 ? ` &middot; <span style="color:var(--warn)">데이터 이상 의심 ${nAnomalies}건(아래 노란 행, 진짜 청산 아닐 수 있음)</span>` : "");
+
+  const evTbody = document.querySelector("#history-events tbody");
+  transitions.forEach(t=>{
+    const tr = document.createElement("tr");
+    if(t.event){
+      tr.innerHTML = `<td>${t.entry_detected_on}</td><td>${STRAT_LABEL[t.strategy]||t.strategy}</td><td>${t.symbol}</td>`+
+        `<td><span class="badge b-good">${t.event}</span></td><td></td>`;
+    } else {
+      const cls = REASON_BADGE_CLASS[t.reason] || "b-muted";
+      if(t.data_anomaly) tr.className = "anomaly-row";
+      const anomalyHtml = t.data_anomaly ? `<div class="sizing-warn">&#9888; ${t.data_anomaly}</div>` : "";
+      tr.innerHTML = `<td>${t.exit_actual_date} <span style="color:var(--muted)">(감지 ${t.exit_detected_on})</span></td>`+
+        `<td>${STRAT_LABEL[t.strategy]||t.strategy}</td><td>${t.symbol}</td>`+
+        `<td><span class="badge ${cls}">${t.reason}</span></td><td style="text-align:left; white-space:normal;">${t.detail}${anomalyHtml}</td>`;
+    }
+    evTbody.appendChild(tr);
+  });
+}
+
+function renderSectionLive(){
+  const data = JSON.parse(document.getElementById("live-signals-data").textContent);
+
+  const screenBadge = data.screening_status === "rescreened"
+    ? `<span class="badge b-good">이번 실행에서 재스크리닝됨</span>`
+    : `<span class="badge b-muted">기존 유니버스 재사용 중(재스크리닝 아님)</span>`;
+  document.getElementById("live-note").innerHTML =
+    `<b>기준일(as_of): ${data.as_of}</b> &middot; 현재 레짐: <b>${REGIME_LABEL[data.current_regime]||data.current_regime}</b> &middot; ${screenBadge}<br>`+
+    `<b>매일 실행해도 안전합니다</b> — 40종목 유니버스 재스크리닝은 마지막 재스크리닝(${data.screen_date})으로부터 `+
+    `<b>${data.rescreen_cadence_days}거래일이 지났을 때만</b> 자동으로 실행되고(현재 ${data.days_since_screen}거래일 경과, `+
+    `다음 재스크리닝까지 ${data.days_until_next_rescreen}거래일 남음), 그 전에는 저장된 유니버스를 그대로 두고 `+
+    `<b>신호(진입조건 충족 여부)만 매일 새로 계산</b>합니다 — 유니버스를 매일 다시 뽑으면 &sect;68이 검증한 `+
+    `월간 스크리닝의 성과가 재현되지 않으니 주의하세요.<br>`+
+    `신호는 as_of 종가 기준이고 체결은 <b>다음 거래일 시가</b> 원칙(룩어헤드 금지)입니다. `+
+    `상태가 "보유연장"인 행은 최초 신호일 기준값을 그대로 쓴 것이라(오늘 재계산 아님) 이미 그 종목을 갖고 있다면 계속 보유가 맞고, "신규진입"만 실제로 다음 거래일에 살 대상입니다.<br>`+
+    `<b>capacity(동시보유 한도)는 5~15로 제한돼 있어 아래 신호 전부를 동시에 들고 갈 수 없습니다</b> — `+
+    `그래서 전략별 표시된 <b>교체기준(rotation)</b>으로 오늘의 후보 전체(보유중+신규)에 우선순위를 매겨 `+
+    `<b>"우선순위" 열</b>에 표시했습니다. <span class="badge b-good">#N capacity 이내</span>는 지금 이 순간 기준 `+
+    `실제로 보유 가능한 상위 그룹, <span class="badge b-muted">#N 대기(초과)</span>는 capacity를 넘어 순번 밖인 `+
+    `신호입니다(마우스를 올리면 그 전략의 우선순위 산정 기준이 뜹니다) — 대기 그룹의 매수주식수/투입금액은 `+
+    `"슬롯이 있었다면"의 참고용 예시일 뿐, 지금 매수 대상이 아닙니다. 단, 이 순위는 오늘 하루의 스냅샷 근사이고, `+
+    `실제 백테스트 엔진은 하루에 최대 1건만 교체하며 여러 날에 걸쳐 누적되므로 완전히 같지는 않습니다.`;
+
+  const rulesEl = document.getElementById("live-rules");
+  data.rules.forEach(r=>{
+    const cell = document.createElement("div");
+    cell.className = "rule-cell";
+    cell.innerHTML = `<div class="name">${STRAT_LABEL[r.strategy]||r.strategy}</div>
+      <div class="cond">${r.condition}</div>
+      <div class="row"><span>손절</span><span class="v">${r.stop_rule}</span></div>
+      <div class="row"><span>목표(손익비)</span><span class="v">1:${r.rr.toFixed(1)}</span></div>
+      <div class="row"><span>동시보유</span><span class="v">${r.capacity}</span></div>
+      <div class="row"><span>교체기준</span><span class="v">${r.rotation}</span></div>
+      <div class="row"><span>우선순위 기준</span><span class="v" style="font-weight:400; font-size:10px;">${(r.priority_metric_label||"")}</span></div>
+      <div class="row"><span>재스크리닝 주기</span><span class="v">${r.rescreen_cadence_days}거래일</span></div>
+      <div class="row" style="color:${r.rr_note.indexOf('갱신')>=0?'var(--accent)':'var(--muted)'}; margin-top:4px; font-size:10.5px;">${r.rr_note}</div>`;
+    rulesEl.appendChild(cell);
+  });
+
+  const tbody = document.querySelector("#live-table tbody");
+  const order = {};
+  STRAT_ORDER.forEach((s,i)=>order[s]=i);
+  const rows = data.rows.slice().sort((a,b)=> (order[a.strategy]-order[b.strategy]) || (a.priority_rank-b.priority_rank));
+  rows.forEach(r=>{
+    const tr = document.createElement("tr");
+    if(r.is_final_pick) tr.className = "is-final-pick";
+    const statusHtml = r.is_fresh_entry
+      ? `<span class="status-fresh">신규진입</span>`
+      : `<span class="status-held">보유연장(${r.open_since})</span>`;
+    const caveatHtml = (r.caveats||[]).map(c=>
+      `<span class="caveat-badge ${c.kind}" title="${c.text.replace(/"/g,"&quot;")}">${c.label}</span>`
+    ).join(" ");
+    const finalBadge = r.is_final_pick ? `<span class="final-pick-badge" title="오늘의 실전 포트폴리오 채택(위 섹션 참고)">실전채택</span>` : "";
+    const prioHtml = (r.within_capacity
+      ? `<span class="badge b-good" title="${(r.priority_metric_label||"").replace(/"/g,"&quot;")}">#${r.priority_rank} capacity 이내</span>`
+      : `<span class="badge b-muted" title="${(r.priority_metric_label||"").replace(/"/g,"&quot;")}">#${r.priority_rank} 대기(초과)</span>`) + finalBadge;
+    tr.innerHTML = `<td>${STRAT_LABEL[r.strategy]||r.strategy}</td><td>${prioHtml}</td><td>${r.symbol}</td><td>${statusHtml}</td>
+      <td>$${num(r.close)}</td><td>$${num(r.entry_price)}</td><td>$${num(r.stop_price)}</td>
+      <td class="neg">${pct(r.stop_pct)}</td><td>$${num(r.target_price)}</td>
+      <td>${r.example_shares}</td><td>$${num(r.example_capital_committed_usd,0)}</td>
+      <td>${REGIME_LABEL[r.current_regime]||r.current_regime}</td><td>${r.mktcap_tercile||"&mdash;"}</td>
+      <td>${caveatHtml}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+renderSection1();
+renderSection2();
+renderSection3();
+renderSection4();
+renderSectionLive();
+renderSectionPortfolio();
+renderSectionHistory();
+</script>
+</body>
+</html>

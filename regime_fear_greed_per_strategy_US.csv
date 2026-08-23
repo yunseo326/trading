@@ -1,0 +1,12 @@
+strategy,n_extreme_fear,er_extreme_fear,n_extreme_greed,er_extreme_greed
+A1_volatility_breakout,438,0.3849,465,0.3144
+A2_timeseries_momentum,326,0.369,350,0.3486
+S10_turtle_soup_reversal,839,0.3589,584,0.2451
+S13_nr7_breakout,697,0.2492,564,0.1259
+S14_adx_trend_breakout,312,0.4976,353,0.272
+S16_turn_of_month,537,0.2533,580,0.1105
+S17_fibonacci_retracement_bounce,574,0.3283,464,0.2595
+S18_pre_holiday_effect,538,0.3031,501,0.2065
+S3_darvas_box,392,0.2302,391,0.1741
+S4_rsi2_reversion,132,0.0622,394,0.4929
+S8_lw_volatility_breakout,834,0.3376,729,0.3298
